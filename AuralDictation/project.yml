@@ -1,0 +1,20 @@
+name: AuralDictation
+options:
+  minimumXcodeGenVersion: 2.38.0
+settings:
+  base:
+    PRODUCT_BUNDLE_IDENTIFIER: com.local.auraldictation
+    MACOSX_DEPLOYMENT_TARGET: 15.0
+targets:
+  AuralDictation:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources
+      - path: Resources
+    settings:
+      base:
+        INFOPLIST_FILE: Resources/Info.plist
+        SWIFT_VERSION: 5.10
+    scheme:
+      testTargets: []
