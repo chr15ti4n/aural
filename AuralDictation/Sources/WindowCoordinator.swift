@@ -10,6 +10,7 @@ enum WindowID: String {
 final class WindowCoordinator: ObservableObject {
     private weak var overlayWindow: NSWindow?
     private weak var debugWindow: NSWindow?
+    private var didPlaceOverlay = false
 
     func register(window: NSWindow, id: WindowID, configureOverlay: Bool) {
         switch id {
@@ -40,13 +41,34 @@ final class WindowCoordinator: ObservableObject {
     }
 
     private func configureOverlayWindow(_ window: NSWindow) {
+        window.styleMask.insert(.fullSizeContentView)
         window.level = .floating
         window.isMovableByWindowBackground = true
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
+        window.title = ""
+        window.backgroundColor = .clear
+        window.isOpaque = false
+        window.hasShadow = false
+        window.standardWindowButton(.closeButton)?.isHidden = true
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true
         window.standardWindowButton(.zoomButton)?.isHidden = true
+
+        if !didPlaceOverlay {
+            placeOverlayTopRight(window)
+            didPlaceOverlay = true
+        }
+    }
+
+    private func placeOverlayTopRight(_ window: NSWindow) {
+        guard let screen = NSScreen.main else { return }
+        let visible = screen.visibleFrame
+        let margin: CGFloat = 20
+        var frame = window.frame
+        frame.origin.x = visible.maxX - frame.width - margin
+        frame.origin.y = visible.maxY - frame.height - margin
+        window.setFrame(frame, display: true)
     }
 }
 

@@ -15,6 +15,7 @@ struct AuralDictationApp: App {
                 .background(WindowAccessor(id: .overlay, windows: windows, configureOverlay: true))
         }
         .windowResizability(.contentSize)
+        .windowStyle(.hiddenTitleBar)
 
         Window("Debug", id: WindowID.debug.rawValue) {
             DebugView(viewModel: viewModel)

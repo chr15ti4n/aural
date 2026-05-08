@@ -5,41 +5,40 @@ struct OverlayView: View {
     @ObservedObject var viewModel: DictationViewModel
 
     var body: some View {
-        VStack(spacing: 16) {
-            Text("Aural")
-                .font(.system(size: 22, weight: .semibold, design: .rounded))
-
-            Text(viewModel.isRecording ? "Aufnahme läuft" : (viewModel.isProcessing ? "Verarbeite mit Apple LLM" : "Bereit"))
-                .font(.subheadline)
-                .foregroundStyle(viewModel.isRecording ? .red : .secondary)
-
-            Button {
-                viewModel.toggleRecording()
-            } label: {
-                Text(buttonLabel)
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(viewModel.isRecording ? .red : .blue)
-            .disabled(viewModel.isProcessing)
-
-            Text(viewModel.statusMessage)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
+        Button {
+            viewModel.toggleRecording()
+        } label: {
+            Image(systemName: "waveform")
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(iconColor)
+                .frame(width: 58, height: 58)
+                .background(
+                    Circle()
+                        .fill(Color(nsColor: .controlBackgroundColor))
+                )
+                .overlay(
+                    Circle()
+                        .stroke(borderColor, lineWidth: 2)
+                )
+                .shadow(color: .black.opacity(0.18), radius: 7, x: 0, y: 3)
         }
-        .padding(20)
-        .frame(width: 360)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Color(nsColor: .windowBackgroundColor).opacity(0.95))
-        )
+        .buttonStyle(.plain)
+        .disabled(viewModel.isProcessing)
+        .help(tooltipText)
+        .padding(8)
     }
 
-    private var buttonLabel: String {
+    private var iconColor: Color {
+        if viewModel.isRecording { return .red }
+        return .primary
+    }
+
+    private var borderColor: Color {
+        if viewModel.isRecording { return .red.opacity(0.9) }
+        return .secondary.opacity(0.45)
+    }
+
+    private var tooltipText: String {
         if viewModel.isProcessing { return "Verarbeite..." }
         return viewModel.isRecording ? "Aufnahme stoppen" : "Aufnahme starten"
     }
